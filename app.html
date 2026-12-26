@@ -12081,7 +12081,7 @@ html.sc-light .s-dot.frozen{color:#2563eb;background:rgba(37,99,235,.08);border-
                             <div class="ecn-right" id="ecn-right" style="display:none">
                                 <div class="ecn-track-section">
                                     <div class="ecn-tlabels">
-                                        <span>25 Apr 2026</span>
+                                        <span id="prep-start-label">25 Apr 2026</span>
                                         <span id="exam-date-label">Exam day</span>
                                     </div>
                                     <div class="ecn-track" id="ecn-track">
@@ -13332,6 +13332,7 @@ html.sc-light .s-dot.frozen{color:#2563eb;background:rgba(37,99,235,.08);border-
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/prep-cycles.js"></script>
     <script>
         var SUPA_URL = "https://zglxfaarezgyibewtmbh.supabase.co";
         var SUPA_KEY = "sb_publishable_24bSL5sfl-tRgRLtik1qNA_NdexORqM";
@@ -13372,7 +13373,7 @@ html.sc-light .s-dot.frozen{color:#2563eb;background:rgba(37,99,235,.08);border-
             ["Progress is invisible until it is not.", "Log today's session."]
         ];
 
-        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var today = window.SC_PREP ? SC_PREP.today() : new Date(); today.setHours(0, 0, 0, 0);
         var sessions = [];
         var viewMode = "week"; var viewOffset = 0; var sessFilter = "today";
         var mainChartInst = null; var topicChartInst = null;
@@ -14900,7 +14901,7 @@ if (_fz && base > _fz) base = _fz;   // frozen: count as of the freeze day, neve
             document.getElementById("m-total-sub").textContent = sd + " days studied";
             document.getElementById("total-chip").textContent = tot > 0 ? fmtH(tot) : "0h";
 
-            var PREP_START = new Date(2026, 3, 25); PREP_START.setHours(0, 0, 0, 0);
+            var PREP_START = (window.SC_PREP ? SC_PREP.startDate() : new Date(2026, 3, 25)); PREP_START.setHours(0, 0, 0, 0);
             var missedDays = 0, deficitMins = 0, consistentDays = 0, totalDaysSinceStart = 0;
             var cursor = new Date(PREP_START);
 var _fzM = examFreezeDate();
@@ -15515,7 +15516,7 @@ while (cursor <= _endM) {
         }
 
         var TARGET_SCORE = 735;
-        var PREP_START_DATE = new Date(2026, 3, 25);
+        var PREP_START_DATE = (window.SC_PREP ? SC_PREP.startDate() : new Date(2026, 3, 25));
 
         function saveExamSettings() {
             var examDate = document.getElementById("exam-date-inp").value;
@@ -19218,7 +19219,7 @@ while (cursor <= _endM) {
                 var ws = startOfWeek(today), wm = 0, wt = 0, i;
                 for (i = 0; i < 7; i++) { var wd = addDays(ws, i); wm += minsOn(dateStr(wd)); wt += targetFor(wd); }
                 var wpct = Math.min(100, Math.round(wm / wt * 100) || 0);
-                var PS = new Date(2026, 3, 25); PS.setHours(0, 0, 0, 0);
+                var PS = (window.SC_PREP ? SC_PREP.startDate() : new Date(2026, 3, 25)); PS.setHours(0, 0, 0, 0);
                 var consistent = 0, totalD = 0, cur = new Date(PS);
 var _fzR = examFreezeDate(), _endR = (_fzR && today >= _fzR) ? addDays(_fzR, -1) : today;
 while (cur <= _endR) { totalD++; var dm = minsOn(dateStr(cur)), dt = targetFor(cur); if (dm > 0 && dm >= dt * 0.8) consistent++; cur = addDays(cur, 1); }
@@ -19274,7 +19275,7 @@ while (cur <= _endR) { totalD++; var dm = minsOn(dateStr(cur)), dt = targetFor(c
             var streak = computeStreak();
             sc2Num(document.getElementById("sc-h-streak"), streak, function (v) { return v + "🔥"; }, 800);
 
-            var PREP_START_SC = new Date(2026, 3, 25); PREP_START_SC.setHours(0, 0, 0, 0);
+            var PREP_START_SC = (window.SC_PREP ? SC_PREP.startDate() : new Date(2026, 3, 25)); PREP_START_SC.setHours(0, 0, 0, 0);
           var cD = 0, tD = 0, cc = new Date(PREP_START_SC);
 var _fzS = examFreezeDate(), _endS = (_fzS && today >= _fzS) ? addDays(_fzS, -1) : today;
 while (cc <= _endS) { tD++; var m = minsOn(dateStr(cc)); if (m > 0 && m >= targetFor(cc) * 0.8) cD++; cc = addDays(cc, 1); }
@@ -22621,7 +22622,7 @@ function injectSndChip() {
                 var ep = examDateVal.split('-').map(Number);
                 var examDate = new Date(ep[0], ep[1] - 1, ep[2]);
                 var daysLeft = Math.max(0, Math.ceil((examDate - today) / 86400000));
-                var PS = new Date(2026, 3, 25); PS.setHours(0, 0, 0, 0);
+                var PS = (window.SC_PREP ? SC_PREP.startDate() : new Date(2026, 3, 25)); PS.setHours(0, 0, 0, 0);
                 var totalDays = Math.ceil((examDate - PS) / 86400000);
                 var doneDays = Math.ceil((today - PS) / 86400000);
                 var pct = Math.min(100, Math.max(0, Math.round(doneDays / totalDays * 100)));
